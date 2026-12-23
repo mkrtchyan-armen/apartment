@@ -102,7 +102,7 @@ const mr=r=>({x0:X(r[0]),z0:Z(r[1]),x1:X(r[2]),z1:Z(r[3]),y0:0,y1:9});
 const OBS=[...WALLS,...OPEN].map(mr).concat(RADS.map(r=>({...mr(r),y1:.7})));
 const DOORS=[['the entrance door',[543,175,668,287]],['the bathroom door',[330,305,430,393]],['the bedroom door',[320,605,430,705]],['the balcony door',[368,1155,480,1243]]].map(([n,r])=>({n,...mr(r),y1:2.1}));
 const ROOMS=[['Living room','3.80 × 5.70 m',5,3.55],['Kitchen','',5.3,-.35],['Hall','',3.4,-1.5],['Bedroom','3.00 × 4.20 m',1.6,2.4],['Bathroom','2.20 × 2.00 m',1.5,-2.6],['Balcony','',2.1,5]];
-const VIEWS=[['Hall',3.4,-1.95,0,-.1],['Living room',3.45,-.3,.33,-.16],['From the window',4.6,5.2,PI,-.1],['Kitchen',4.2,1.5,PI+.6*-1,-.12],['Bedroom',2.2,.35,.12,-.18],['Bathroom',2.2,-1.75,PI+.22,-.3]];
+const VIEWS=[['Hall',3.4,-1.95,0,-.1],['Living room',3.45,-.3,.33,-.16],['From the window',4.6,5.2,PI,-.1],['Kitchen',4.2,1.5,PI+.6*-1,-.12],['Bedroom',2.2,.35,.12,-.18],['Bathroom',2.2,-1.75,PI+.22,-.3],['Corridor recess',1.0,-.3,PI+.55,-.5]];
 
 /* ---------- Styles ---------- */
 const STY={
@@ -171,6 +171,7 @@ plant:['Large plant','Living room',.6,.6,1.6,(g,o,s,F)=>{const {w,h}=o;cy(g,w*.2
 art:['Framed picture','Living room',.7,.03,.95,(g,o,s,F)=>{const {w,h,d}=o;bx(g,w,h,d,0,0,0,F);bx(g,w-.05,h-.05,.004,0,.025,d/2,M('#f4efe6'));const c=put(g,new T.CircleGeometry(w*.2,40),M(s.acc),w*.05,h*.62,d/2+.004);c.castShadow=false;bx(g,w*.6,h*.2,.003,0,h*.2,d/2+.002,M(s.fab2))},'wood',{e:1.15,wall:1}],
 dtab:['Dining table','Dining and work',1.4,.8,.75,table,'wood',{tuck:1}],dround:['Round dining table','Dining and work',.95,.95,.75,round,'wood',{tuck:1}],chair:['Dining chair','Dining and work',.46,.5,.84,chair,'fab2',{seat:1}],
 isl:['Kitchen island','Dining and work',1.1,.55,.92,(g,o,s,F)=>{base(g,o,s,F)},'wood',{tuck:1}],stool:['Bar stool','Dining and work',.4,.4,.7,(g,o,s,F)=>{legs(g,s,.36,.36,o.h-.05,s.legs=='metal'?M(s.met,'met'):M(s.wood,'wood'),.04);cy(g,.18,.17,.06,0,o.h-.06,0,F)},'fab2',{seat:1}],
+bar:['Bar table','Dining and work',1.5,.45,1.05,(g,o,s,F)=>{table(g,o,s,F);bx(g,o.w-.16,.025,.025,0,.22,0,s.legs=='metal'?M(s.met,'met'):F)},'wood',{tuck:1}],
 desk:['Desk','Dining and work',1.3,.65,.74,(g,o,s,F)=>{table(g,o,s,F);bx(g,.6,.36,.02,0,o.h+.1,-o.d/2+.16,M('#17181a','gloss'),.006);bx(g,.05,.12,.03,0,o.h,-o.d/2+.13,M('#333'));bx(g,.22,.01,.16,0,o.h,-o.d/2+.14,M('#333'));bx(g,.4,.015,.13,0,o.h,.02,M('#ddd'))},'wood',{tuck:1}],
 ochair:['Office chair','Dining and work',.62,.62,1.1,(g,o,s,F)=>{const m=M(s.met,'met');for(let i=0;i<5;i++){const a=i*PI*.4,b=bx(g,.28,.025,.035,Math.cos(a)*.14,.05,-Math.sin(a)*.14,m);b.rotation.y=a}cy(g,.022,.022,.36,0,.07,0,m);bx(g,.48,.08,.47,0,.43,0,F,.035);const b=bx(g,.44,o.h-.58,.06,0,.58,-.23,F,.028);b.rotation.x=-.12},'fab',{seat:1}],
 fridge:['Fridge','Kitchen',.6,.65,2,(g,o,s,F)=>{const {w,d,h}=o,m=M(s.met,'met');bx(g,w,h,d-.05,0,0,-.025,F);bx(g,w-.006,h*.34,.045,0,.03,d/2-.022,F,.01);bx(g,w-.006,h*.64,.045,0,.035+h*.34,d/2-.022,F,.01);bx(g,.015,.4,.02,-w/2+.06,h*.45,d/2+.01,m);bx(g,.015,.3,.02,-w/2+.06,h*.18,d/2+.01,m)},'#cfd1d2'],
@@ -192,25 +193,32 @@ box:['Custom block, any size','Other',.8,.5,.8,(g,o,s,F)=>bx(g,o.w,o.h,o.d,0,0,0
 
 /* ---------- Layouts: [type, x, z, turn, overrides] ---------- */
 const KIT=[['fridge',4.815,-1.118,0],['khob',5.42,-1.143,0],['kbase',6.21,-1.143,0,{w:.98}],['ksink',6.4,-.535,270],['kbase',6.4,.1,270,{w:.66}],['kwall',5.91,-1.268,0,{w:1.58}]];
-const BATH=[['shower',2.13,-3.23,0],['basin',1.2,-3.45,0],['toilet',.73,-2.72,90],['wash',.7,-2.03,90]];
+const BATH=[['shower',2.13,-3.23,0],['basin',1.2,-3.45,0],['toilet',.73,-2.72,90]];
+const NOOK=[['wash',.32,-1.27,0],['ward',1.34,-.915,0,{w:.85,d:.35}]]; // recess off the hall
 const LAMPS=[['pend',4.95,3,0],['pend',5,.85,0,{w:.4,h:1.25}],['pend',1.5,1.95,0,{h:.7}]];
 const LAY={
-evening:['Sofa on the bedroom wall','TV on the long wall, round table by the kitchen, armchair at the window',[...KIT,...BATH,...LAMPS,['ward',.31,-.83,90,{w:1.4}],['sofa3',3.58,2.9,90],['rug',4.75,2.9,90],['cofr',4.95,2.9,0],['tvu',6.69,2.9,270],['tv',6.86,2.9,270],['dround',5,.85,0],['chair',5,.3,0],['chair',5,1.4,180],['chair',4.45,.85,90],['chair',5.55,.85,270],['arm',6.35,4.95,235],['flamp',7.07,4.63,0],['plant',3.65,5,0,{w:.45,d:.45,h:1.2}],['curt',4.58,5.6,180],['art',3.115,2.9,90,{w:1}],
+evening:['Sofa on the long wall','TV on the bedroom wall, round table by the kitchen, armchair at the window',[...KIT,...BATH,...LAMPS,...NOOK,['sofa3',6.42,2.9,270],['rug',5.15,2.9,90],['cofr',5.05,2.9,0],['tvu',3.3,2.9,90],['tv',3.13,2.9,90],['dround',5,.85,0],['chair',5,.3,0],['chair',5,1.4,180],['chair',4.45,.85,90],['chair',5.55,.85,270],['arm',6.35,4.95,235],['flamp',7.07,4.63,0],['plant',3.65,5,0,{w:.45,d:.45,h:1.2}],['curt',4.58,5.6,180],['art',6.878,2.9,270,{w:1}],
  ['bed160',1.06,2.12,90],['night',.21,1.02,90],['night',.21,3.21,90],['ward',.82,.31,0],['art',.02,2.12,90,{w:.9,h:.6,e:1.4}]]],
-window:['Corner sofa, dining at the window','Island with stools for the kitchen and a table in the sun; a small desk in the bedroom',[...KIT,...BATH,['pend',4.6,4.7,0],['pend',4.75,.2,0,{w:.35,h:1.2}],['pend',1.5,1.95,0,{h:.7}],['ward',.31,-.83,90,{w:1.4}],['sofaL',6.09,2.45,270],['rug',4.85,2.45,90],['cofr',4.7,2.2,0,{w:.7,d:.7}],['tvu',3.3,2.45,90],['tv',3.13,2.45,90],['isl',4.75,.2,0],['stool',4.5,.68,180],['stool',5,.68,180],['dtab',4.7,4.8,0],['chair',4.35,4.25,0],['chair',5.05,4.25,0],['chair',4.35,5.3,180],['chair',5.05,5.3,180],['plant',6.9,5.1,0],['curt',4.58,5.62,180,{d:.08}],
+window:['Corner sofa, dining at the window','Island with stools for the kitchen and a table in the sun; a small desk in the bedroom',[...KIT,...BATH,['pend',4.6,4.7,0],['pend',4.75,.2,0,{w:.35,h:1.2}],['pend',1.5,1.95,0,{h:.7}],...NOOK,['sofaL',6.09,2.45,270],['rug',4.85,2.45,90],['cofr',4.7,2.2,0,{w:.7,d:.7}],['tvu',3.3,2.45,90],['tv',3.13,2.45,90],['isl',4.75,.2,0],['stool',4.5,.68,180],['stool',5,.68,180],['dtab',4.7,4.8,0],['chair',4.35,4.25,0],['chair',5.05,4.25,0],['chair',4.35,5.3,180],['chair',5.05,5.3,180],['plant',6.9,5.1,0],['curt',4.58,5.62,180,{d:.08}],
  ['bed160',1.06,1.93,90],['night',.21,.83,90,{w:.4}],['ward',.82,.31,0],['desk',.45,3.76,180,{w:.86,d:.55}],['chair',.45,3.34,0]]],
-work:['Home office','Full-size desk near the window light, a two-seat sofa and a wall of books',[...KIT,...BATH,...LAMPS,['ward',.31,-.83,90,{w:1.4}],['sofa2',3.55,2.1,90],['rug',4.7,2.1,90,{w:2.3,d:1.7}],['cof',4.75,2.1,90,{w:.9,d:.5}],['tvu',6.69,2.1,270,{w:1.6}],['tv',6.86,2.1,270],['desk',3.43,3.95,90,{w:1.4}],['ochair',4.05,3.95,270],['shelf',6.73,3.31,270],['shelf',6.73,4.09,270,{w:.75}],['dround',5,.7,0,{w:.85,d:.85}],['chair',5,.2,0],['chair',5,1.2,180],['arm',6.3,5.09,235],['plant',3.75,5.1,0,{w:.45,d:.45,h:1.2}],['curt',4.58,5.6,180],
+work:['Home office','Full-size desk near the window light, a two-seat sofa and a wall of books',[...KIT,...BATH,...LAMPS,...NOOK,['sofa2',3.55,2.1,90],['rug',4.7,2.1,90,{w:2.3,d:1.7}],['cof',4.75,2.1,90,{w:.9,d:.5}],['tvu',6.69,2.1,270,{w:1.6}],['tv',6.86,2.1,270],['desk',3.43,3.95,90,{w:1.4}],['ochair',4.05,3.95,270],['shelf',6.73,3.31,270],['shelf',6.73,4.09,270,{w:.75}],['dround',5,.7,0,{w:.85,d:.85}],['chair',5,.2,0],['chair',5,1.2,180],['arm',6.3,5.09,235],['plant',3.75,5.1,0,{w:.45,d:.45,h:1.2}],['curt',4.58,5.6,180],
  ['bed140',1.06,2.2,90],['night',.21,1.2,90],['night',.21,3.2,90],['ward',.82,.31,0],['mirror',2.975,2.2,270]]],
+bar:['Bar table instead of dining table','Three stools at a bar table by the kitchen, sofa on the long wall, more open floor',null],
 empty:['Empty apartment','Only the shower and basin',[['shower',2.13,-3.23,0],['basin',1.2,-3.45,0]]]};
+{// bar layout = first layout without the dining set, living-room pieces moved 15 cm toward the window
+ const no=['dround','chair','pend'],mv=['sofa3','rug','cofr','tvu','tv'];LAY.bar[2]=[...LAY.evening[2].filter(i=>!no.includes(i[0])).map(i=>mv.includes(i[0])||i[0]=='art'&&i[1]>6?[i[0],i[1],i[2]+.15,...i.slice(3)]:i),
+ ['bar',6.13,.68,0],...[5.62,6.13,6.64].map(x=>['stool',x,1.0,180,{h:.75,w:.38,d:.38}]),LAMPS[0],LAMPS[2],['pend',5.75,.68,0,{w:.28,h:1.2}],['pend',6.5,.68,0,{w:.28,h:1.2}]]}
 const mk=([t,x,z,r,o])=>{const c=CAT[t];return{t,x,z,r,w:c[2],d:c[3],h:c[4],e:c[7]?.e||0,...o}};
 const fresh=k=>LAY[k][2].map(mk);
 
 /* ---------- State ---------- */
-const KEY='apt-planner-v1';let S={style:'scandi',wall:null,light:'gold',H:3,eye:1.65,mode:'orbit',lay:'evening',items:fresh('evening')},slots=[];
+const KEY='apt-planner-v1';let S={style:'scandi',wall:null,light:'gold',H:3,eye:1.65,mode:'walk',lay:'evening',items:fresh('evening')},slots=[];
 const good=s=>s&&Array.isArray(s.items)&&s.items.every(i=>CAT[i.t]&&['x','z','r','w','d','h','e'].every(k=>Number.isFinite(i[k])))&&STY[s.style];
 const cleanS=s=>{const it=s.items.map(i=>({t:i.t,x:clamp(i.x,-1,9),z:clamp(i.z,-5,7),r:i.r,w:clamp(i.w,.02,6),d:clamp(i.d,.01,6),h:clamp(i.h,.005,3),e:clamp(i.e,0,2.9),...(STY[i.s]?{s:i.s}:{}),...(/^#[0-9a-f]{6}$/i.test(i.c)?{c:i.c}:{})}));
  return{...S,style:s.style,wall:/^#[0-9a-f]{6}$/i.test(s.wall)?s.wall:null,light:LIGHT.some(l=>l[0]==s.light)?s.light:S.light,H:clamp(+s.H||3,2.5,3.4),eye:clamp(+s.eye||1.65,1,1.95),mode:['plan','orbit','walk'].includes(s.mode)?s.mode:S.mode,lay:LAY[s.lay]?s.lay:null,items:it}};
 try{const o=JSON.parse(localStorage.getItem(KEY));if(good(o?.S))S=cleanS(o.S);if(Array.isArray(o?.slots))slots=o.slots.filter(x=>good(x.s))}catch{}
+if(LAY[S.lay])S.items=fresh(S.lay); // an unedited layout follows its latest version
+S.mode='walk'; // always open in walk mode, whatever view was last used
 const hd=window.claude?.hot?.data;if(good(hd?.S))S=cleanS(hd.S);
 window.claude?.hot?.snapshot?.(()=>({S}));
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,slots}))}catch{}};
@@ -313,7 +321,7 @@ function overlay(){free(foot);labs=[];const lay=$('lab');lay.replaceChildren();c
  dimL.geometry.dispose();dimL.geometry=new T.BufferGeometry;dimL.geometry.setAttribute('position',new T.Float32BufferAttribute(pts,3));dimL.visible=pts.length>0;draw()}
 
 /* ---------- Camera ---------- */
-const orb={a:.5,p:.92,r:15.5,t:new T.Vector3(3.8,0,1.5)},pl={x:3.7,z:1.05,s:1},wk={x:VIEWS[0][1],z:VIEWS[0][2],y:0,p:-.08};
+const orb={a:.5,p:.92,r:15.5,t:new T.Vector3(3.8,0,1.5)},pl={x:3.7,z:1.05,s:1},wk={x:VIEWS[1][1],z:VIEWS[1][2],y:VIEWS[1][3],p:VIEWS[1][4]};
 let W=1,Hh=1;const cam=()=>S.mode=='plan'?ortho:persp;
 function camUp(){const as=W/Hh;if(S.mode=='plan'){const h=Math.max(5.35,4.35/as)*pl.s;Object.assign(ortho,{left:-h*as,right:h*as,top:h,bottom:-h});ortho.position.set(pl.x,30,pl.z);ortho.up.set(0,0,-1);ortho.lookAt(pl.x,0,pl.z);ortho.updateProjectionMatrix();ortho.updateMatrixWorld()}
  else{persp.aspect=as;if(S.mode=='walk'){persp.fov=as<1?78:64;persp.position.set(wk.x,S.eye,wk.z);persp.up.set(0,1,0);const c=Math.cos(wk.p);persp.lookAt(wk.x+Math.sin(wk.y)*c,S.eye+Math.sin(wk.p),wk.z+Math.cos(wk.y)*c)}else{persp.fov=42;const r=orb.r*Math.max(1,.95/as),s=Math.sin(orb.p);persp.position.set(orb.t.x+Math.sin(orb.a)*s*r,orb.t.y+Math.cos(orb.p)*r,orb.t.z+Math.cos(orb.a)*s*r);persp.up.set(0,1,0);persp.lookAt(orb.t)}persp.updateProjectionMatrix();persp.updateMatrixWorld()}}
@@ -375,7 +383,7 @@ $('undo').onclick=()=>go(hi-1);$('redo').onclick=()=>go(hi+1);
 /* ---------- Panels ---------- */
 const touch=matchMedia('(pointer:coarse)').matches,seen={};
 const hint=()=>{const h=$('hint');h.hidden=sel>=0||seen[S.mode];h.textContent={plan:'Drag furniture to move it. Drag the floor to pan, '+(touch?'pinch':'scroll')+' to zoom.',orbit:'Drag furniture to move it. Drag empty space to turn the view, '+(touch?'pinch':'scroll')+' to zoom.',walk:touch?'Drag to look around and use the arrows to walk. Tap a piece to change it.':'Drag to look around. Walk with W A S D or the arrow pad. Click a piece to change it.'}[S.mode]};
-function lists(){$('lays').innerHTML=Object.entries(LAY).map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.lay==k}">${l[0]}<small>${l[1]}</small></button>`).join('');
+function lists(){$('lays').innerHTML=['evening','bar','window','work','empty'].map(k=>[k,LAY[k]]).map(([k,l])=>`<button data-k="${k}" aria-pressed="${S.lay==k}">${l[0]}<small>${l[1]}</small></button>`).join('');
  $('stys').innerHTML=Object.entries(STY).map(([k,s])=>`<button data-k="${k}" aria-pressed="${S.style==k}"><i>${[s.wall,s.fab,s.wood,s.fab2,s.acc].map(c=>`<b style="background:${c}"></b>`).join('')}</i><span>${s.n}<small>${s.d}</small></span></button>`).join('');
  $('paints').innerHTML=[['From the style',STY[S.style].wall,1],...PAINT].map(([n,c,d])=>`<button class="sw" title="${n}" aria-label="${n}" data-c="${d?'':c}" aria-pressed="${d?!S.wall:S.wall==c}" style="background:${c}"></button>`).join('');
  $('lights').innerHTML=LIGHT.map(([k,n])=>`<button data-k="${k}" aria-pressed="${S.light==k}">${n}</button>`).join('');
@@ -402,7 +410,7 @@ $('pad').innerHTML=[['q','Turn left','⟲'],['w','Walk forward',ar(0)],['e','Tur
 for(const b of $('pad').children){b.onpointerdown=e=>{e.preventDefault();press(b.dataset.k)};for(const x of['pointerup','pointerleave','pointercancel'])b.addEventListener(x,()=>held.delete(b.dataset.k));b.onclick=e=>{if(!e.detail){press(b.dataset.k);setTimeout(()=>held.delete(b.dataset.k),250)}}}
 function mode(m){S.mode=m;held.clear();for(const b of $('modes').children)b.setAttribute('aria-pressed',b.dataset.m==m);$('jump').hidden=$('pad').hidden=m!='walk';buildShell();light();select(sel);draw(1);persist()}
 const panel=v=>{$('app').classList.toggle('np',!v);$('ptog').setAttribute('aria-pressed',v)};$('ptog').onclick=()=>{const c=$('app').classList.contains('np');if(sel>=0)select(-1);panel(c)};
-const small=()=>innerWidth<760||innerHeight<=480;deleg('modes',b=>{const m=b.dataset.m,w=S.mode;mode(m);if(small()&&m!=w)panel(m!='walk')});if(small())panel(S.mode!='walk');
+deleg('modes',b=>mode(b.dataset.m));
 function all(){buildFurn();$('ins').hidden=sel<0;mode(S.mode);lists()}
 all();ro.observe($('stage'));$('load').hidden=true;
 window.__t={get S(){return S},problems,mode,wk,VIEWS,LAY,CAT,select,all,fresh};
